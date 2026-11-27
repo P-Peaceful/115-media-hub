@@ -15,13 +15,15 @@ import (
 	"github.com/wenzhengcheng/115-media-hub/backend/internal/http/generated"
 	"github.com/wenzhengcheng/115-media-hub/backend/internal/service/auth"
 	"github.com/wenzhengcheng/115-media-hub/backend/internal/service/jobs"
+	"github.com/wenzhengcheng/115-media-hub/backend/internal/service/notifications"
 )
 
 // taskHandler 注入任务服务及会话校验，用于持久任务管理和事件流转发。
 type taskHandler struct {
-	service *jobs.Service
-	auth    *auth.Service
-	logger  *slog.Logger
+	service       *jobs.Service
+	auth          *auth.Service
+	logger        *slog.Logger
+	notifications *notifications.Service
 }
 
 // register 注册任务能力、任务历史与控制、计划管理和事件流路由。

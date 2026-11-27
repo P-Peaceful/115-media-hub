@@ -78,17 +78,19 @@ type Execution struct {
 
 // Options 配置任务日志的可选观察者，在任务日志持久化成功后调用。
 type Options struct {
-	ObserveLog func(domain.Job, domain.JobLog)
+	ObserveLog        func(domain.Job, domain.JobLog)
+	ObserveCompletion func(context.Context, domain.Job)
 }
 
 // Service 持有业务模块、运行生命周期、活动执行取消句柄和受锁保护的事件订阅。
 type Service struct {
-	repo       Repository
-	library    Libraries
-	modules    map[domain.Type]Module
-	logger     *slog.Logger
-	now        func() time.Time
-	observeLog func(domain.Job, domain.JobLog)
+	repo              Repository
+	library           Libraries
+	modules           map[domain.Type]Module
+	logger            *slog.Logger
+	now               func() time.Time
+	observeLog        func(domain.Job, domain.JobLog)
+	observeCompletion func(context.Context, domain.Job)
 
 	runtimeMu sync.Mutex
 	stop      context.CancelFunc
@@ -112,6 +114,7 @@ func New(repo Repository, libraries Libraries, modules map[domain.Type]Module, l
 	}
 	if len(options) > 0 {
 		service.observeLog = options[0].ObserveLog
+		service.observeCompletion = options[0].ObserveCompletion
 	}
 	return service
 }

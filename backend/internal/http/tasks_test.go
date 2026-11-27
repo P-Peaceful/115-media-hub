@@ -153,7 +153,7 @@ func TestTaskCenterReadsPersistedResultsAndRetriesFailures(t *testing.T) {
 		}
 		time.Sleep(10 * time.Millisecond)
 	}
-	if finished.Status != generated.TaskStatusCompleted || finished.Outcome == nil || *finished.Outcome != generated.PartialFailure ||
+	if finished.Status != generated.TaskStatusCompleted || finished.Outcome == nil || *finished.Outcome != generated.TaskOutcomePartialFailure ||
 		finished.SucceededItems != 1 || finished.FailedItems != 1 || finished.ProgressPercent == nil || *finished.ProgressPercent != 100 {
 		t.Fatalf("completed task: %+v", finished)
 	}

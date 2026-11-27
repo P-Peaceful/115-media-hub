@@ -19,6 +19,7 @@ import (
 	"github.com/wenzhengcheng/115-media-hub/backend/internal/service/jobs"
 	"github.com/wenzhengcheng/115-media-hub/backend/internal/service/library"
 	"github.com/wenzhengcheng/115-media-hub/backend/internal/service/logs"
+	"github.com/wenzhengcheng/115-media-hub/backend/internal/service/notifications"
 	"github.com/wenzhengcheng/115-media-hub/backend/internal/service/provider115"
 	"github.com/wenzhengcheng/115-media-hub/backend/internal/service/strm"
 )
@@ -29,6 +30,7 @@ type App struct {
 	server          *http.Server
 	jobs            *jobs.Service
 	logs            *logs.Service
+	notifications   *notifications.Service
 	logger          *slog.Logger
 	shutdownTimeout time.Duration
 }
@@ -50,11 +52,13 @@ func New(ctx context.Context, config Config, logger *slog.Logger, assets fs.FS) 
 	libraries := library.New(database, logger)
 	provider := provider115.NewWithConfig(database, logger, config.ProviderRequestInterval, config.ProviderFastScan)
 	strmFiles := strm.New(database, provider, logger)
+	notificationService := notifications.New(database, logger)
+	application.notifications = notificationService
 	application.jobs = jobs.New(database, libraries, map[domain.Type]jobs.Module{domain.STRM: strmFiles.Module()}, logger,
-		jobs.Options{ObserveLog: runtimeLogs.CaptureJobLog})
+		jobs.Options{ObserveLog: runtimeLogs.CaptureJobLog, ObserveCompletion: notificationService.ObserveTask})
 	handler, err := transport.NewRouter(database, logger, assets, transport.AuthOptions{
 		Service: authentication, CookieSecure: config.CookieSecure,
-		Provider: provider, Library: libraries, Jobs: application.jobs, STRM: strmFiles, Logs: runtimeLogs,
+		Provider: provider, Library: libraries, Jobs: application.jobs, STRM: strmFiles, Logs: runtimeLogs, Notifications: notificationService,
 	})
 	if err != nil {
 		return nil, errors.Join(fmt.Errorf("initialize HTTP routes: %w", err), application.Close())
@@ -87,6 +91,7 @@ func (a *App) Serve(ctx context.Context, listener net.Listener) error {
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), a.shutdownTimeout)
 	defer cancel()
 	a.logs.StopStreams()
+	a.notifications.Stop()
 	jobsStopped := make(chan error, 1)
 	go func() { jobsStopped <- a.jobs.Stop(shutdownCtx) }()
 	var result error

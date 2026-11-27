@@ -25,6 +25,7 @@ import (
 	"github.com/wenzhengcheng/115-media-hub/backend/internal/service/jobs"
 	"github.com/wenzhengcheng/115-media-hub/backend/internal/service/library"
 	"github.com/wenzhengcheng/115-media-hub/backend/internal/service/logs"
+	"github.com/wenzhengcheng/115-media-hub/backend/internal/service/notifications"
 	"github.com/wenzhengcheng/115-media-hub/backend/internal/service/provider115"
 	"github.com/wenzhengcheng/115-media-hub/backend/internal/service/strm"
 )
@@ -37,13 +38,14 @@ const anonymousCookie = "mediahub_preauth"
 
 // AuthOptions 注入管理认证、已启用的业务服务及反向代理部署的 HTTPS Cookie 策略。
 type AuthOptions struct {
-	Service      *auth.Service
-	CookieSecure bool
-	Provider     *provider115.Service
-	Library      *library.Service
-	Jobs         *jobs.Service
-	STRM         *strm.Service
-	Logs         *logs.Service
+	Service       *auth.Service
+	CookieSecure  bool
+	Provider      *provider115.Service
+	Library       *library.Service
+	Jobs          *jobs.Service
+	STRM          *strm.Service
+	Logs          *logs.Service
+	Notifications *notifications.Service
 }
 
 // authenticationHandler 将会话认证、CSRF 和 Cookie 策略集中在 HTTP 边界。

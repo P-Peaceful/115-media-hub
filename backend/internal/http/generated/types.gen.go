@@ -472,6 +472,30 @@ func (e LibraryConfigStrmLinkFormat) Valid() bool {
 	}
 }
 
+// Defines values for NotificationLevel.
+const (
+	NotificationLevelError   NotificationLevel = "error"
+	NotificationLevelInfo    NotificationLevel = "info"
+	NotificationLevelSuccess NotificationLevel = "success"
+	NotificationLevelWarning NotificationLevel = "warning"
+)
+
+// Valid indicates whether the value is a known member of the NotificationLevel enum.
+func (e NotificationLevel) Valid() bool {
+	switch e {
+	case NotificationLevelError:
+		return true
+	case NotificationLevelInfo:
+		return true
+	case NotificationLevelSuccess:
+		return true
+	case NotificationLevelWarning:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for Provider115DetailsDevicesStatus.
 const (
 	Provider115DetailsDevicesStatusAvailable   Provider115DetailsDevicesStatus = "available"
@@ -783,19 +807,19 @@ func (e TaskAction) Valid() bool {
 
 // Defines values for TaskOutcome.
 const (
-	Failure        TaskOutcome = "failure"
-	PartialFailure TaskOutcome = "partial_failure"
-	Success        TaskOutcome = "success"
+	TaskOutcomeFailure        TaskOutcome = "failure"
+	TaskOutcomePartialFailure TaskOutcome = "partial_failure"
+	TaskOutcomeSuccess        TaskOutcome = "success"
 )
 
 // Valid indicates whether the value is a known member of the TaskOutcome enum.
 func (e TaskOutcome) Valid() bool {
 	switch e {
-	case Failure:
+	case TaskOutcomeFailure:
 		return true
-	case PartialFailure:
+	case TaskOutcomePartialFailure:
 		return true
-	case Success:
+	case TaskOutcomeSuccess:
 		return true
 	default:
 		return false
@@ -1257,6 +1281,35 @@ type LoginRequest struct {
 	Password      string `json:"password"`
 	RememberLogin bool   `json:"remember_login"`
 	Username      string `json:"username"`
+}
+
+// Notification defines model for Notification.
+type Notification struct {
+	CreatedAt  time.Time         `json:"created_at"`
+	Id         string            `json:"id"`
+	Kind       string            `json:"kind"`
+	Level      NotificationLevel `json:"level"`
+	Message    string            `json:"message"`
+	ReadAt     *time.Time        `json:"read_at"`
+	SourceId   string            `json:"source_id"`
+	SourceType string            `json:"source_type"`
+	TargetPath *string           `json:"target_path"`
+	Title      string            `json:"title"`
+}
+
+// NotificationLevel defines model for NotificationLevel.
+type NotificationLevel string
+
+// NotificationPage defines model for NotificationPage.
+type NotificationPage struct {
+	Items       []Notification `json:"items"`
+	NextCursor  *string        `json:"next_cursor"`
+	UnreadCount int64          `json:"unread_count"`
+}
+
+// NotificationReadAllResponse defines model for NotificationReadAllResponse.
+type NotificationReadAllResponse struct {
+	UpdatedCount int64 `json:"updated_count"`
 }
 
 // Provider115Account defines model for Provider115Account.
@@ -1767,6 +1820,22 @@ type StreamRuntimeLogsParams struct {
 
 	// Q Literal substring matched against message, operation, error code, task ID or request ID.
 	Q *RuntimeLogQuery `form:"q,omitempty" json:"q,omitempty"`
+}
+
+// ListNotificationsParams defines parameters for ListNotifications.
+type ListNotificationsParams struct {
+	Limit  *int    `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// MarkAllNotificationsReadParams defines parameters for MarkAllNotificationsRead.
+type MarkAllNotificationsReadParams struct {
+	XCSRFToken CSRFToken `json:"X-CSRF-Token"`
+}
+
+// MarkNotificationReadParams defines parameters for MarkNotificationRead.
+type MarkNotificationReadParams struct {
+	XCSRFToken CSRFToken `json:"X-CSRF-Token"`
 }
 
 // ListSchedulesParams defines parameters for ListSchedules.

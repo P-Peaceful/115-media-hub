@@ -68,7 +68,10 @@ func NewRouter(database Readiness, logger *slog.Logger, assets fs.FS, options ..
 			(&strmHandler{service: authOptions.STRM, libraries: authOptions.Library}).register(router)
 		}
 		if authOptions.Jobs != nil {
-			(&taskHandler{service: authOptions.Jobs, auth: authOptions.Service, logger: logger}).register(router)
+			(&taskHandler{service: authOptions.Jobs, auth: authOptions.Service, logger: logger, notifications: authOptions.Notifications}).register(router)
+		}
+		if authOptions.Notifications != nil {
+			(&notificationHandler{service: authOptions.Notifications}).register(router)
 		}
 	}
 	router.GET("/api/v1/system/status", func(c *gin.Context) {

@@ -320,6 +320,9 @@ func (s *Service) finish(ctx context.Context, job domain.Job, status domain.Stat
 	if finished.Outcome != nil && slices.Contains(finished.NotifyOn, *finished.Outcome) {
 		event.Notification = finished.Outcome
 	}
+	if s.observeCompletion != nil && finished.Outcome != nil {
+		s.observeCompletion(ctx, finished)
+	}
 	s.publish(event)
 	s.wakeWorker()
 

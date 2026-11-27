@@ -264,7 +264,7 @@ paths:
     get:
       operationId: streamTaskEvents
       security: [{adminSession: []}]
-      description: Named task.changed and schedule.changed events carry TaskEvent JSON. IDs are scoped to the connection. Reconnect by refetching current data.
+      description: Named task.changed, schedule.changed, notification.created and notification.updated events carry their JSON payload. IDs are scoped to the connection. Reconnect by refetching current data.
       responses:
         "200":
           description: Authenticated live event stream
@@ -272,6 +272,41 @@ paths:
             text/event-stream:
               schema: {type: string}
         "401": {$ref: "#/components/responses/TaskCenterAuthenticationRequired"}
+        "503": {$ref: "#/components/responses/TaskCenterUnavailable"}
+  /api/v1/notifications:
+    get:
+      operationId: listNotifications
+      security: [{adminSession: []}]
+      parameters:
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 200, default: 50}}
+        - {name: cursor, in: query, schema: {type: string, maxLength: 256}}
+      responses:
+        "200": {description: Notification page, content: {application/json: {schema: {$ref: "#/components/schemas/NotificationPage"}}}}
+        "400": {$ref: "#/components/responses/TaskCenterValidationError"}
+        "401": {$ref: "#/components/responses/TaskCenterAuthenticationRequired"}
+        "503": {$ref: "#/components/responses/TaskCenterUnavailable"}
+  /api/v1/notifications/{id}/read:
+    patch:
+      operationId: markNotificationRead
+      security: [{adminSession: []}]
+      parameters:
+        - {$ref: "#/components/parameters/CSRFToken"}
+        - {name: id, in: path, required: true, schema: {type: string, minLength: 1, maxLength: 128}}
+      responses:
+        "200": {description: Updated notification, content: {application/json: {schema: {$ref: "#/components/schemas/Notification"}}}}
+        "401": {$ref: "#/components/responses/TaskCenterAuthenticationRequired"}
+        "403": {$ref: "#/components/responses/TaskCenterCSRFError"}
+        "404": {$ref: "#/components/responses/TaskCenterNotFound"}
+        "503": {$ref: "#/components/responses/TaskCenterUnavailable"}
+  /api/v1/notifications/read-all:
+    post:
+      operationId: markAllNotificationsRead
+      security: [{adminSession: []}]
+      parameters: [{$ref: "#/components/parameters/CSRFToken"}]
+      responses:
+        "200": {description: Updated count, content: {application/json: {schema: {$ref: "#/components/schemas/NotificationReadAllResponse"}}}}
+        "401": {$ref: "#/components/responses/TaskCenterAuthenticationRequired"}
+        "403": {$ref: "#/components/responses/TaskCenterCSRFError"}
         "503": {$ref: "#/components/responses/TaskCenterUnavailable"}
   /api/v1/logs:
     get:
@@ -1329,6 +1364,44 @@ components:
       properties:
         id: {type: string, minLength: 1, maxLength: 128}
         notification: {$ref: "#/components/schemas/TaskOutcome"}
+    NotificationLevel:
+      type: string
+      enum: [info, success, warning, error]
+    Notification:
+      type: object
+      additionalProperties: false
+      required: [id, kind, level, title, message, source_type, source_id, target_path, created_at, read_at]
+      properties:
+        id: {type: string, minLength: 1, maxLength: 128}
+        kind: {type: string, minLength: 1, maxLength: 128}
+        level: {$ref: "#/components/schemas/NotificationLevel"}
+        title: {type: string}
+        message: {type: string}
+        source_type: {type: string}
+        source_id: {type: string}
+        target_path: {type: string, nullable: true}
+        created_at: {type: string, format: date-time}
+        read_at: {type: string, format: date-time, nullable: true}
+    NotificationPage:
+      type: object
+      required: [items, next_cursor, unread_count]
+      properties:
+        items: {type: array, items: {$ref: "#/components/schemas/Notification"}}
+        next_cursor: {type: string, nullable: true}
+        unread_count: {type: integer, format: int64, minimum: 0}
+    NotificationReadAllResponse:
+      type: object
+      required: [updated_count]
+      properties:
+        updated_count: {type: integer, format: int64, minimum: 0}
+    NotificationEvent:
+      type: object
+      required: [id, change, source_type, source_id]
+      properties:
+        id: {type: string}
+        change: {type: string, enum: [created, updated]}
+        source_type: {type: string}
+        source_id: {type: string}
     ScheduleInput:
       type: object
       description: Daily uses time. Weekly uses time and weekdays (0 is Sunday). Monthly uses time and month_day. Custom uses a five-field Cron expression and the plan timezone.

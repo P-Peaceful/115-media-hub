@@ -1,0 +1,6 @@
+{"file":".trellis/spec/guides/project-baseline.md","reason":"共享 API、SSE 重连、持久状态和部署边界，通知跨后端与前端实现必须遵循。"}
+{"file":".trellis/spec/guides/cross-layer-thinking-guide.md","reason":"通知涉及数据库、服务、HTTP、SSE、查询缓存和 UI，多层数据流与契约需要统一。"}
+{"file":".trellis/spec/backend/database-guidelines.md","reason":"新增 SQLite 迁移、索引、幂等唯一键和持久化仓储时遵循数据库约束。"}
+{"file":".trellis/spec/backend/quality-guidelines.md","reason":"后端实现、测试、中文注释和质量门禁要求。"}
+{"file":".trellis/spec/backend/error-handling.md","reason":"通知 API 的稳定错误码、脱敏消息和 HTTP 状态映射。"}
+{"file":".trellis/spec/backend/task-center.md","reason":"任务终态、通知配置和任务事件接入边界。"}

@@ -415,3 +415,25 @@ Implemented persistent media library configuration, management UI and shared pag
 ### Status
 
 [OK] **Completed**
+
+
+## Session 17: Implement persistent notification backend
+<!-- trellis-session: v=2 fp=9594cde2318839d3 -->
+
+**Date**: 2026-11-28
+**Task**: Implement persistent notification backend
+**Branch**: `codex/global-notifications-backend`
+
+### Summary
+
+Created codex/global-notifications-backend; added SQLite-persisted notifications, OpenAPI APIs, task terminal outcome dedupe, notification SSE events, tests, and backend quality verification. Frontend remains intentionally untouched for handoff to another implementer.
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `33acf3e` | feat: add persistent notification backend |
+
+### Status
+
+[OK] **Completed**

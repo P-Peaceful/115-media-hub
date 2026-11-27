@@ -11,6 +11,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
+	notificationDomain "github.com/wenzhengcheng/115-media-hub/backend/internal/domain/notifications"
 	"github.com/wenzhengcheng/115-media-hub/backend/internal/http/generated"
 	"github.com/wenzhengcheng/115-media-hub/backend/internal/service/auth"
 )
@@ -27,6 +28,13 @@ type taskEventPayload struct {
 	Notification *generated.TaskOutcome `json:"notification,omitempty"`
 }
 
+type notificationEventPayload struct {
+	ID         string `json:"id"`
+	Change     string `json:"change"`
+	SourceType string `json:"source_type"`
+	SourceID   string `json:"source_id"`
+}
+
 // events 为已认证请求订阅变更并发送 SSE；每次通知或心跳前复核会话，取消、撤销或写入失败即退出。
 // 事件序号只在本连接内递增，不根据 Last-Event-ID 重放持久历史。
 func (h *taskHandler) events(c *gin.Context) {
@@ -37,6 +45,12 @@ func (h *taskHandler) events(c *gin.Context) {
 		return
 	}
 	defer unsubscribe()
+	var notificationEvents <-chan notificationDomain.Event
+	var unsubscribeNotifications func()
+	if h.notifications != nil {
+		notificationEvents, unsubscribeNotifications, _ = h.notifications.Subscribe()
+		defer unsubscribeNotifications()
+	}
 
 	c.Header("Content-Type", "text/event-stream")
 	c.Header("Cache-Control", "no-store, no-transform")
@@ -53,6 +67,7 @@ func (h *taskHandler) events(c *gin.Context) {
 	var sequence uint64
 	for {
 		var frame string
+		var name string
 		select {
 		case <-ctx.Done():
 			return
@@ -70,6 +85,18 @@ func (h *taskHandler) events(c *gin.Context) {
 				continue
 			}
 			payload, err := json.Marshal(taskEventPayload{ID: id, Notification: (*generated.TaskOutcome)(event.Notification)})
+			if err != nil {
+				return
+			}
+			sequence++
+			frame = fmt.Sprintf("id: %d\nevent: %s\ndata: %s\n\n", sequence, name, payload)
+		case event, ok := <-notificationEvents:
+			if !ok {
+				notificationEvents = nil
+				continue
+			}
+			name = "notification." + event.Change
+			payload, err := json.Marshal(notificationEventPayload{ID: event.ID, Change: event.Change, SourceType: event.SourceType, SourceID: event.SourceID})
 			if err != nil {
 				return
 			}

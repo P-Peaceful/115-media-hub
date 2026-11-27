@@ -59,3 +59,19 @@ SQLite owns schedules, runs, items, and logs in [migration 00005](../../../backe
 Keep business commands in the owning service. Wire module registration at application construction and call it through the job service interface. The scheduler supplies identifiers and the saved library configuration. Network requests, paths, overwrite decisions, and other processing rules belong to the module.
 
 STRM 全量任务的通用 `total_items`、成功、跳过和失败数包含 STRM、NFO、图片全部条目；分类终态由 STRM 服务分别记录。附件条目键为 `sidecar:nfo:<file_id>` 或 `sidecar:image:<file_id>`，单个附件失败不回滚已成功的 STRM。任务日志只记录分类计数和稳定错误码，不记录附件正文、文件名、路径、Cookie 或签名链接。
+
+## 8. Durable notification handoff
+
+Task terminal outcomes are observed by the notifications service after `FinishJob` commits. The observer uses the unique dedupe key `task:<job_id>:<outcome>` and treats a uniqueness conflict as an existing notification, so retries and repeated observations are harmless. The notification record keeps `source_type: task`, the task ID, an administrator-safe title/message, and an optional `/tasks/<id>` target path.
+
+The authenticated notification API is:
+
+| Route | Behavior |
+| --- | --- |
+| `GET /api/v1/notifications?limit=&cursor=` | Returns newest-first `items`, an opaque `next_cursor`, and the current `unread_count`. |
+| `PATCH /api/v1/notifications/{id}/read` | Idempotently marks one notification read and returns the notification. Requires the session CSRF header. |
+| `POST /api/v1/notifications/read-all` | Idempotently marks all unread notifications read and returns `updated_count`. Requires the session CSRF header. |
+
+The existing `/api/v1/events` stream may emit `notification.created` and `notification.updated`. These events carry only the notification ID, change kind, and source identifiers; they are hints to refetch durable state, not replay records. Unknown event names must remain safely ignorable for older clients.
+
+Notification storage is single-administrator and uses UTC timestamps. `read_at IS NULL` is the unread predicate; no client-side storage is authoritative. Notification creation failures are logged as a notification-service error without changing the already-committed task outcome, and a future compensation/reconciliation flow may retry missing observations.
