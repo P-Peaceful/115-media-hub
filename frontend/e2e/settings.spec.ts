@@ -12,6 +12,14 @@ test("设置：修改管理员、登录期限与扫码状态", async ({ page }, 
       },
     }),
   );
+  await page.route("**/api/v1/notifications**", (route) =>
+    route.fulfill({
+      json: { items: [], next_cursor: null, unread_count: 0 },
+    }),
+  );
+  await page.route("**/api/v1/events", (route) =>
+    route.fulfill({ status: 204 }),
+  );
   let qrStatus = "waiting";
   let qrStarts = 0;
   await page.route("**/api/v1/settings/**", async (route) => {

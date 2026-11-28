@@ -26,6 +26,14 @@ test("网盘浏览区、游标分页及详情弹窗适配亮暗和窄屏", async
       },
     }),
   );
+  await page.route("**/api/v1/notifications**", (route) =>
+    route.fulfill({
+      json: { items: [], next_cursor: null, unread_count: 0 },
+    }),
+  );
+  await page.route("**/api/v1/events", (route) =>
+    route.fulfill({ status: 204 }),
+  );
   await page.route("**/api/v1/cloud-drive/files?**", (route) => {
     const pageNumber = Number(
       new URL(route.request().url()).searchParams.get("page") ?? "1",
@@ -202,6 +210,14 @@ test("慢速目录切换保持路径容器并在失败时显示正确状态", as
         devices_status: "unavailable",
       },
     }),
+  );
+  await page.route("**/api/v1/notifications**", (route) =>
+    route.fulfill({
+      json: { items: [], next_cursor: null, unread_count: 0 },
+    }),
+  );
+  await page.route("**/api/v1/events", (route) =>
+    route.fulfill({ status: 204 }),
   );
   await page.route("**/api/v1/cloud-drive/files?**", async (route) => {
     const id = new URL(route.request().url()).searchParams.get("directory_id");

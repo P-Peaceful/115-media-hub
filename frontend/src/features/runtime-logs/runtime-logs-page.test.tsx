@@ -6,6 +6,7 @@ import { http, HttpResponse } from "msw";
 import { MemoryRouter, useNavigate } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { AppToastProvider } from "@/components/app-toast";
 import { AuthProvider } from "@/features/auth/auth-provider";
 import { server } from "@/test/server";
 
@@ -94,6 +95,7 @@ function renderLogsPage(initialPath = "/logs") {
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={[initialPath]}>
         <RouterBridge>
+          <AppToastProvider />
           <AuthProvider>
             <RuntimeLogsPage />
           </AuthProvider>

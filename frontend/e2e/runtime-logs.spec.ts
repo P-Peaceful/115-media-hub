@@ -120,6 +120,11 @@ test.beforeEach(async ({ page }) => {
       },
     }),
   );
+  await page.route("**/api/v1/notifications**", (route) =>
+    route.fulfill({
+      json: { items: [], next_cursor: null, unread_count: 0 },
+    }),
+  );
   await page.route("**/api/v1/events", (route) =>
     route.fulfill({ status: 204 }),
   );
@@ -236,13 +241,35 @@ test("支持下载日志下拉菜单与清理日志范围弹窗", async ({ page 
     page.getByText("开始执行增量同步，媒体库：电影库"),
   ).toBeVisible();
 
+  const getCardGap = () =>
+    page.evaluate(() => {
+      const cards = document.querySelectorAll("main [data-slot='card']");
+      const filterCard = cards[0];
+      const tableCard = cards[1];
+      if (!filterCard || !tableCard) return null;
+      return (
+        tableCard.getBoundingClientRect().top -
+        filterCard.getBoundingClientRect().bottom
+      );
+    });
+  const beforeGap = await getCardGap();
+  expect(beforeGap).not.toBeNull();
+
   await page.getByRole("button", { name: "下载日志" }).click();
   await page
     .getByRole("menuitem", { name: "下载当前筛选日志（纯文本 .log）" })
     .click();
-  await expect(
-    page.getByText("已开始下载 mediahub-logs-20261106.log。"),
-  ).toBeVisible();
+  const exportToast = page.getByText("已开始下载 mediahub-logs-20261106.log。");
+  await expect(exportToast).toBeVisible();
+  const afterExportGap = await getCardGap();
+  expect(afterExportGap).not.toBeNull();
+  expect(Math.abs(afterExportGap! - beforeGap!)).toBeLessThanOrEqual(1);
+  const toastBox = await exportToast.boundingBox();
+  const viewport = page.viewportSize();
+  expect(toastBox).not.toBeNull();
+  expect(viewport).not.toBeNull();
+  expect(toastBox!.y).toBeLessThan(viewport!.height / 2);
+  expect(toastBox!.x + toastBox!.width).toBeGreaterThan(viewport!.width / 2);
   expect(exportFormat).toBe("log");
 
   await page.getByRole("button", { name: "清理日志" }).click();
@@ -255,6 +282,9 @@ test("支持下载日志下拉菜单与清理日志范围弹窗", async ({ page 
   await dialog.getByRole("button", { name: "确认清理" }).click();
 
   await expect(page.getByText("已清理 5 条运行日志。")).toBeVisible();
+  const afterClearGap = await getCardGap();
+  expect(afterClearGap).not.toBeNull();
+  expect(Math.abs(afterClearGap! - beforeGap!)).toBeLessThanOrEqual(1);
   expect(clearCsrf).toBe("e2e-csrf-token");
   expect(clearPayload).toEqual({ scope: "before_30d" });
   await expect(page.getByText("当前时间范围内暂无运行日志")).toBeVisible();

@@ -134,11 +134,6 @@
 .drive-state a {
   color: var(--foreground);
 }
-.drive-notice {
-  min-height: 20px;
-  color: var(--dashboard-muted);
-  font-size: 13px;
-}
 .drive-detail {
   display: flex;
   flex-direction: column;

@@ -37,6 +37,7 @@ import {
 import { Fragment, useRef, useState } from "react";
 import { useLocation, useSearchParams } from "react-router";
 
+import { showToast } from "@/components/app-toast";
 import { PageBanner } from "@/components/page-banner";
 import { formatBytes } from "@/features/settings/account-details";
 import { ApiError } from "@/lib/api/errors";
@@ -188,18 +189,10 @@ function CloudDriveContent({
   const setSelected = (item: DriveItem | null) =>
     setSelection({ key: location.key, item });
   const detailTrigger = useRef<HTMLElement | null>(null);
-  const [noticeState, setNoticeState] = useState<{
-    key: string;
-    message: string;
-  } | null>(null);
-  const notice = noticeState?.key === location.key ? noticeState.message : "";
-  const setNotice = (message: string) =>
-    setNoticeState({ key: location.key, message });
   const [lastLocationKey, setLastLocationKey] = useState(location.key);
   if (lastLocationKey !== location.key) {
     setLastLocationKey(location.key);
     setSelection(null);
-    setNoticeState(null);
   }
   const directory = params.get("directory_id") || "0";
   const sort = sorts.some(([value]) => value === params.get("sort"))
@@ -268,12 +261,10 @@ function CloudDriveContent({
       else next.delete(key);
     }
     setSelected(null);
-    setNotice("");
     setParams(next);
   }
   async function refresh() {
     setSelected(null);
-    setNotice("");
     if (!cursor && page === 1) {
       await query.refetch();
       return;
@@ -296,9 +287,12 @@ function CloudDriveContent({
       await navigator.clipboard.writeText(
         `/${pathParts(item).slice(1).join("/")}`,
       );
-      setNotice("路径已复制");
+      showToast({ title: "路径已复制", variant: "success" });
     } catch {
-      setNotice("复制失败，请检查浏览器权限");
+      showToast({
+        title: "复制失败，请检查浏览器权限",
+        variant: "danger",
+      });
     }
   }
   const actions = (item: DriveItem) => (
@@ -704,9 +698,6 @@ function CloudDriveContent({
                 <div className="drive-pagination">{pagination}</div>
               )}
             </div>
-            <p className="drive-notice" role="status">
-              {notice}
-            </p>
           </div>
         </Card.Content>
       </Card>
@@ -793,7 +784,6 @@ function CloudDriveContent({
                       跳转媒体库
                     </Button>
                   </div>
-                  {notice && <p role="status">{notice}</p>}
                 </div>
               </Modal.Body>
             </Modal.Dialog>

@@ -10,6 +10,7 @@ import {
   useNavigate,
 } from "react-router";
 
+import { AppToastProvider } from "@/components/app-toast";
 import { AuthBoundary } from "@/features/auth/auth-boundary";
 import { AuthProvider, useAuth } from "@/features/auth/auth-provider";
 import { LoginPage } from "@/features/auth/login-page";
@@ -79,6 +80,7 @@ export function App() {
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <AppRouter>
+          <AppToastProvider />
           <AuthProvider>
             <AuthenticatedTaskEvents />
             <Routes>

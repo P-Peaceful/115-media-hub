@@ -9,9 +9,9 @@ import {
   SquareCode,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import { useState } from "react";
 import { useLocation, useParams } from "react-router";
 
+import { showToast } from "@/components/app-toast";
 import { ApiError } from "@/lib/api/errors";
 
 import type { StrmDetail } from "./api";
@@ -63,14 +63,15 @@ function FileMetadataField({
 }
 
 function FileMetadata({ file }: { file: StrmDetail }) {
-  const [notice, setNotice] = useState("");
-
   async function copy(value: string, label: string) {
     try {
       await navigator.clipboard.writeText(value);
-      setNotice(`${label}已复制`);
+      showToast({ title: `${label}已复制`, variant: "success" });
     } catch {
-      setNotice(`无法复制${label}，请检查浏览器权限。`);
+      showToast({
+        title: `无法复制${label}，请检查浏览器权限。`,
+        variant: "danger",
+      });
     }
   }
 
@@ -119,12 +120,6 @@ function FileMetadata({ file }: { file: StrmDetail }) {
           </StatusChip>
         </FileMetadataField>
       </dl>
-      <p
-        className={notice ? "mt-2 text-xs text-muted" : "sr-only"}
-        role="status"
-      >
-        {notice}
-      </p>
     </StrmPanel>
   );
 }

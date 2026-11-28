@@ -1,7 +1,8 @@
-import { Link, Toast } from "@heroui/react";
+import { Link } from "@heroui/react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
+import { clearToasts, showToast } from "@/components/app-toast";
 import { notificationKeys } from "@/features/notifications/queries";
 import { strmKeys } from "@/features/strm-management/queries";
 import { decodeNotificationEvent } from "@/lib/events/notification-events";
@@ -12,7 +13,6 @@ import { outcomes } from "./task-kinds";
 
 export function TaskEventListener() {
   const client = useQueryClient();
-  const [showNotifications, setShowNotifications] = useState(false);
   useEffect(() => {
     if (typeof EventSource === "undefined") return;
     const stream = new EventSource("/api/v1/events");
@@ -57,8 +57,8 @@ export function TaskEventListener() {
       tasksChanged = true;
       delayRefresh();
       if (info.notification) {
-        setShowNotifications(true);
-        Toast.toast(outcomes[info.notification], {
+        showToast({
+          title: outcomes[info.notification],
           variant:
             info.notification === "success"
               ? "success"
@@ -95,9 +95,9 @@ export function TaskEventListener() {
     return () => {
       stream.close();
       if (timer !== undefined) window.clearTimeout(timer);
-      Toast.toast.clear();
+      clearToasts();
     };
   }, [client]);
 
-  return showNotifications ? <Toast.Provider placement="bottom end" /> : null;
+  return null;
 }

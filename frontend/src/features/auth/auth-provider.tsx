@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { createContext, useCallback, useContext, useEffect } from "react";
 
+import { clearToasts } from "@/components/app-toast";
 import { sessionExpiredEvent } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
 
@@ -40,6 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const { refetch } = bootstrap;
 
   const clearProtected = useCallback(async () => {
+    clearToasts();
     await queryClient.cancelQueries();
     queryClient.removeQueries({
       predicate: (query) => query.queryKey[0] !== "auth",

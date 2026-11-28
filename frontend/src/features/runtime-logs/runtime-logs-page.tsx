@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { showToast } from "@/components/app-toast";
 import { PageBanner } from "@/components/page-banner";
 import { taskTypes } from "@/features/task-center/task-kinds";
 import { ApiError } from "@/lib/api/errors";
@@ -59,11 +60,6 @@ import {
 import { RuntimeLogsTable } from "./runtime-logs-table";
 
 type SelectItem = { id: string; label: string };
-
-type NoticeState = {
-  status: "success" | "warning" | "danger";
-  message: string;
-} | null;
 
 const levelOptions: SelectItem[] = [
   { id: "all", label: "全部" },
@@ -200,7 +196,6 @@ export function RuntimeLogsPage() {
   const [highlightErrors, setHighlightErrors] = useState(true);
   const [clearDialogOpen, setClearDialogOpen] = useState(false);
   const [exporting, setExporting] = useState(false);
-  const [notice, setNotice] = useState<NoticeState>(null);
   const [searchDraftState, setSearchDraftState] = useState<{
     source: string;
     value: string;
@@ -338,27 +333,30 @@ export function RuntimeLogsPage() {
 
   async function handleExport(format: RuntimeLogExportFormat) {
     setExporting(true);
-    setNotice(null);
     try {
       const result = await exportRuntimeLogs(filters, format);
       if (result.truncated) {
-        setNotice({
-          status: "warning",
-          message: `已下载 ${result.filename}。导出已达到单次 10,000 条上限，仅包含最新匹配的 10,000 条日志。`,
+        showToast({
+          title: `已下载 ${result.filename}`,
+          description:
+            "导出已达到单次 10,000 条上限，仅包含最新匹配的 10,000 条日志。",
+          variant: "warning",
+          timeout: 6000,
         });
       } else {
-        setNotice({
-          status: "success",
-          message: `已开始下载 ${result.filename}。`,
+        showToast({
+          title: `已开始下载 ${result.filename}。`,
+          variant: "success",
         });
       }
     } catch (error) {
-      setNotice({
-        status: "danger",
-        message:
+      showToast({
+        title:
           error instanceof ApiError
             ? `${error.message}${error.requestId ? `（请求 ID ${error.requestId}）` : ""}`
             : "下载日志失败，请稍后重试。",
+        variant: "danger",
+        timeout: 6000,
       });
     } finally {
       setExporting(false);
@@ -371,16 +369,15 @@ export function RuntimeLogsPage() {
         setClearDialogOpen(false);
         setLiveBuffer({ scopeKey: filterScopeKey, items: [] });
         if (cursor) queryState.setCursor("");
-        setNotice({
-          status: "success",
-          message: `已清理 ${result.deleted_count} 条运行日志。`,
+        showToast({
+          title: `已清理 ${result.deleted_count} 条运行日志。`,
+          variant: "success",
         });
       },
     });
   }
 
   function handleRefresh() {
-    setNotice(null);
     setLiveBuffer({ scopeKey: filterScopeKey, items: [] });
     void logsQuery.refetch();
   }
@@ -559,20 +556,6 @@ export function RuntimeLogsPage() {
           </div>
         </Card.Content>
       </Card>
-
-      {notice && (
-        <Alert
-          role={notice.status === "danger" ? "alert" : "status"}
-          status={notice.status}
-        >
-          <Alert.Indicator />
-          <Alert.Content>
-            <Alert.Description className="wrap-anywhere">
-              {notice.message}
-            </Alert.Description>
-          </Alert.Content>
-        </Alert>
-      )}
 
       <Card>
         <Card.Content>

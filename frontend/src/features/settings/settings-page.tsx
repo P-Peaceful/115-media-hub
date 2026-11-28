@@ -25,6 +25,7 @@ import type { SyntheticEvent } from "react";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 
+import { showToast } from "@/components/app-toast";
 import { PageBanner } from "@/components/page-banner";
 import { AuthError } from "@/features/auth/auth-error";
 import { useAuth } from "@/features/auth/auth-provider";
@@ -117,7 +118,6 @@ function SecuritySettings() {
     retry: false,
   });
   const [formError, setFormError] = useState("");
-  const [message, setMessage] = useState("");
   const credentials = useMutation({
     mutationFn: (body: {
       username: string;
@@ -127,14 +127,20 @@ function SecuritySettings() {
     onSuccess: async (data) => {
       queryClient.setQueryData(securityKey, data);
       await auth.retry();
-      setMessage("管理员账号已更新，其他会话已退出。");
+      showToast({
+        title: "管理员账号已更新，其他会话已退出。",
+        variant: "success",
+      });
     },
   });
   const session = useMutation({
     mutationFn: (days: 1 | 7 | 30) => api.updateSession(csrf, days),
     onSuccess: (data) => {
       queryClient.setQueryData(securityKey, data);
-      setMessage("登录有效期已保存，将应用于后续登录。");
+      showToast({
+        title: "登录有效期已保存，将应用于后续登录。",
+        variant: "success",
+      });
     },
   });
   const logout = useMutation({ mutationFn: () => auth.signOut() });
@@ -152,7 +158,6 @@ function SecuritySettings() {
       (password ? validatePassword(password) : null) ??
       (password !== confirmation ? "两次输入的新密码不一致。" : null);
     setFormError(error ?? "");
-    setMessage("");
     if (!error)
       credentials.mutate(
         { username, current_password: current, new_password: password },
@@ -245,10 +250,8 @@ function SecuritySettings() {
               name="session_lifetime_days"
               selectedKey={String(security.data.session_lifetime_days)}
               onSelectionChange={(key) => {
-                if (key) {
-                  setMessage("");
-                  if (key === "1" || key === "7" || key === "30")
-                    session.mutate(key === "1" ? 1 : key === "30" ? 30 : 7);
+                if (key === "1" || key === "7" || key === "30") {
+                  session.mutate(key === "1" ? 1 : key === "30" ? 30 : 7);
                 }
               }}
               isDisabled={session.isPending}
@@ -299,11 +302,6 @@ function SecuritySettings() {
           <AuthError error={logout.error} />
         </Card.Content>
       </Card>
-      {message && (
-        <p className="settings-success" role="status">
-          {message}
-        </p>
-      )}
     </div>
   );
 }

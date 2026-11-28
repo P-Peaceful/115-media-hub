@@ -108,6 +108,11 @@ test.beforeEach(async ({ page }) => {
       },
     }),
   );
+  await page.route("**/api/v1/notifications**", (route) =>
+    route.fulfill({
+      json: { items: [], next_cursor: null, unread_count: 0 },
+    }),
+  );
   await page.route("**/api/v1/events", (route) =>
     route.fulfill({ status: 204 }),
   );
