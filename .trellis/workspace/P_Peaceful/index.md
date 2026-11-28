@@ -8,8 +8,8 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 17
-- **Last Active**: 2026-11-28
+- **Total Sessions**: 18
+- **Last Active**: 2026-11-29
 <!-- @@@/auto:current-status -->
 
 ---
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~439 | Active |
+| `journal-1.md` | ~473 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 18 | 2026-11-29 | 全局通知中心实现与右上角悬浮通知统一 | `12645bf`, `8f811d8`, `6c24bc5` | `main` |
 | 17 | 2026-11-28 | Implement persistent notification backend | `33acf3e` | `codex/global-notifications-backend` |
 | 16 | 2026-11-27 | 运行日志模块开发 | `36aecae`, `2e42f9c` | `main` |
 | 15 | 2026-11-27 | 对齐115-station下载接口 | `801210b` | `codex/backend-provider115-sidecars` |

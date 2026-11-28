@@ -437,3 +437,37 @@ Created codex/global-notifications-backend; added SQLite-persisted notifications
 ### Status
 
 [OK] **Completed**
+
+
+## Session 18: 全局通知中心实现与右上角悬浮通知统一
+<!-- trellis-session: v=2 fp=4e4594523a72548a -->
+
+**Date**: 2026-11-29
+**Task**: 全局通知中心实现与右上角悬浮通知统一
+**Branch**: `main`
+
+### Summary
+
+完成全局通知中心后端持久化、前端通知中心与 SSE 集成，并将页面级操作反馈统一升级为右上角悬浮 Toast。
+
+### Main Changes
+
+- 实现通知持久化 API、SSE notification.created/notification.updated 订阅及前端通知中心面板与未读角标
+- 新增全局右上角 AppToastProvider，将运行日志、网盘浏览、STRM 详情、设置与任务事件通知统一改为不改变页面布局的右上角悬浮 Toast
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `12645bf` | feat: add persistent notification backend |
+| `8f811d8` | feat: add global notification center frontend and SSE integration |
+| `6c24bc5` | feat: unify transient action notices as top-right floating toasts |
+
+### Testing
+
+- [OK] 前端 format/lint/typecheck/build 与 20 个 Vitest 测试文件（176 条用例）通过
+- [OK] Playwright 桌面与移动端暗色 38 条 E2E 用例全部通过（含通知中心、右上角 Toast 位置与零布局抖动校验）
+
+### Status
+
+[OK] **Completed**
