@@ -7,7 +7,6 @@ import {
   ProgressBar,
 } from "@heroui/react";
 import {
-  Bell,
   ChevronDown,
   ChevronRight,
   Cloud,
@@ -32,6 +31,7 @@ import { useNavigate } from "react-router";
 import { AuthError } from "@/features/auth/auth-error";
 import { useAuth } from "@/features/auth/auth-provider";
 import { ThemeToggle } from "@/features/auth/theme-toggle";
+import { NotificationCenter } from "@/features/notifications/notification-center";
 import {
   formatBytes,
   getCapacityMetrics,
@@ -331,17 +331,9 @@ export function AppShell({
               </span>
             )}
             <ThemeToggle />
-            <span>
-              <Button
-                variant="ghost"
-                isIconOnly
-                isDisabled
-                aria-label="通知功能尚未开放"
-              >
-                <Bell aria-hidden="true" />
-                <i />
-              </Button>
-            </span>
+            <div className="inline-flex items-center">
+              <NotificationCenter />
+            </div>
             <span className="admin-avatar">
               <UserRound aria-hidden="true" />
             </span>

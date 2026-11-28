@@ -2,7 +2,9 @@ import { Link, Toast } from "@heroui/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
+import { notificationKeys } from "@/features/notifications/queries";
 import { strmKeys } from "@/features/strm-management/queries";
+import { decodeNotificationEvent } from "@/lib/events/notification-events";
 import { decodeTaskEvent } from "@/lib/events/task-events";
 
 import { scheduleKeys, taskKeys } from "./queries";
@@ -17,6 +19,7 @@ export function TaskEventListener() {
     let timer: number | undefined;
     let tasksChanged = false;
     let schedulesChanged = false;
+    let notificationsChanged = false;
     const changedTasks = new Set<string>();
 
     function refresh() {
@@ -27,11 +30,15 @@ export function TaskEventListener() {
       }
       if (schedulesChanged)
         void client.invalidateQueries({ queryKey: scheduleKeys.all });
+      if (notificationsChanged) {
+        void client.invalidateQueries({ queryKey: notificationKeys.all });
+      }
       for (const id of changedTasks) {
         void client.invalidateQueries({ queryKey: taskKeys.detail(id) });
       }
       tasksChanged = false;
       schedulesChanged = false;
+      notificationsChanged = false;
       changedTasks.clear();
     }
     function delayRefresh() {
@@ -41,6 +48,7 @@ export function TaskEventListener() {
       void client.invalidateQueries({ queryKey: taskKeys.all });
       void client.invalidateQueries({ queryKey: scheduleKeys.all });
       void client.invalidateQueries({ queryKey: strmKeys.all });
+      void client.invalidateQueries({ queryKey: notificationKeys.all });
     }
     function onTaskChange(event: Event) {
       const info = decodeTaskEvent(event);
@@ -69,9 +77,21 @@ export function TaskEventListener() {
       schedulesChanged = true;
       delayRefresh();
     }
+    function onNotificationCreated(event: Event) {
+      if (!decodeNotificationEvent(event, "created")) return;
+      notificationsChanged = true;
+      delayRefresh();
+    }
+    function onNotificationUpdated(event: Event) {
+      if (!decodeNotificationEvent(event, "updated")) return;
+      notificationsChanged = true;
+      delayRefresh();
+    }
     stream.addEventListener("open", onOpen);
     stream.addEventListener("task.changed", onTaskChange);
     stream.addEventListener("schedule.changed", onScheduleChange);
+    stream.addEventListener("notification.created", onNotificationCreated);
+    stream.addEventListener("notification.updated", onNotificationUpdated);
     return () => {
       stream.close();
       if (timer !== undefined) window.clearTimeout(timer);

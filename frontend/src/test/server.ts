@@ -12,6 +12,13 @@ export const server = setupServer(
       devices_status: "unavailable",
     }),
   ),
+  http.get("/api/v1/notifications", () =>
+    HttpResponse.json({
+      items: [],
+      next_cursor: null,
+      unread_count: 0,
+    }),
+  ),
   http.get("/api/v1/system/status", () =>
     HttpResponse.json({ uptime_seconds: 93780, version: "dev" }),
   ),
